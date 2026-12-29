@@ -112,7 +112,9 @@ function showRacerSuggestions(){
  const query=racerSearch.value.trim().toLowerCase();racerIdInput.value='';addRacerButton.disabled=true;
  if(!query){racerSuggestions.hidden=true;racerSuggestions.innerHTML='';return;}
  const matches=(data?.racerDirectory||[]).filter(r=>String(r.name||'').toLowerCase().includes(query)).slice(0,12);
- racerSuggestions.innerHTML=matches.length?matches.map(r=>{const already=(data?.selectedTournament?.driverIds||[]).map(String).includes(String(r.playerId));return '<button type="button" class="tournament-suggestion" role="option" data-select-racer="'+esc(r.playerId)+'" '+(already?'disabled':'')+'><span><strong>'+esc(r.name)+'</strong><span class="small muted"> · '+esc(r.factionName||'Razer Alliance')+'</span></span><span class="small muted">'+(already?'Already added':'Select')+'</span></button>';}).join(''):'<div class="small muted" style="padding:12px">'+((data?.racerDirectory||[]).length?'No matching faction racers.':'Faction roster list is not available yet; run a sync to refresh it.')+'</div>';
+ const activeTournament=(data?.tournaments||[]).find(t=>String(t.id)===String(data?.activeTournamentId||''));
+ const assignedIds=(activeTournament?.driverIds||[]).map(String);
+ racerSuggestions.innerHTML=matches.length?matches.map(r=>{const already=assignedIds.includes(String(r.playerId));return '<button type="button" class="tournament-suggestion" role="option" data-select-racer="'+esc(r.playerId)+'" '+(already?'disabled':'')+'><span><strong>'+esc(r.name)+'</strong><span class="small muted"> · '+esc(r.factionName||'Razer Alliance')+'</span></span><span class="small muted">'+(already?'Already added':'Select')+'</span></button>';}).join(''):'<div class="small muted" style="padding:12px">'+((data?.racerDirectory||[]).length?'No matching faction racers.':'Faction roster list is not available yet; run a sync to refresh it.')+'</div>';
  racerSuggestions.hidden=false;
 }
 racerSearch.addEventListener('input',showRacerSuggestions);
